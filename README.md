@@ -1,25 +1,24 @@
-# Nitin F&O mobile starter
+# Nitin F&O - 4-tab iPhone dashboard
 
-This is a **read-only spot-price starter**, not a completed F&O analytics system.
+## Replace existing GitHub files
+Upload/replace `app.py`, `stocks.py`, `indicators.py`, `options.py`, `zerodha_api.py`, `requirements.txt` in the repository root. Render should redeploy on commit.
 
-## iPhone deployment
-1. Create a PRIVATE GitHub repository and upload the files from this ZIP at repository root.
-2. In Render, create a Python Web Service from that repository.
-3. Build command: `pip install -r requirements.txt`
-4. Start command: `streamlit run app.py --server.address 0.0.0.0 --server.port $PORT`
-5. In Render > Environment add `KITE_API_KEY`, `KITE_API_SECRET`, and a strong `DASHBOARD_PASSWORD`.
-6. Deploy and open your Render URL on iPhone Safari.
-7. Unlock dashboard, select Zerodha login, and paste the `request_token` from the redirect URL into the dashboard.
-8. Select **Connect Zerodha**, then **Refresh prices**.
+## Render settings
+Build: `pip install -r requirements.txt`
+Start: `streamlit run app.py --server.address 0.0.0.0 --server.port $PORT`
+Environment variables: `KITE_API_KEY`, `KITE_API_SECRET`, `DASHBOARD_PASSWORD` (secrets, never committed).
 
-## Redirect URL
-For manual request-token copying, your registered redirect URL can remain your existing localhost callback. Safari may report the page unavailable, but the browser address bar can still contain `request_token`. Never paste the token into chat or a third-party site. For a production system implement a real HTTPS callback, session protection and persistent encrypted token management.
+## Login
+Unlock with dashboard password. Follow Zerodha login URL, copy `request_token` from redirect URL, paste in dashboard and connect. Tokens expire and must be renewed. Do not share tokens.
 
-## Security and limitations
-- No automatic order placement. No IP whitelist needed for read-only market quotes.
-- Tokens live only in the current Streamlit browser session. Session resets require a fresh Zerodha login.
-- Quote data requires an active Kite Connect market-data subscription.
-- Not yet a live-streaming dashboard. Manual refresh only.
-- The NSE symbols must be checked against the current instrument master; unavailable symbols show a warning.
-- PCR/OI/strike calculations and historical indicator modules are scaffolding, not wired into the UI.
-- Render public URL is protected by a basic password gate, not enterprise-grade authentication. Use a strong unique password and restrict sharing.
+## Scope and cautions
+- Overview: spot LTP/change and F&O futures contract eligibility for 28 requested symbols. Overview signals stay WAIT; detailed signals appear per selected stock.
+- Intraday: 5-minute EMA9/21, RSI14, ATR14 and near-ATM PCR gating.
+- Swing: daily indicators and PCR gating. Daily candles may be in progress.
+- Options: nearest expiry, ATM +/- 2 listed strikes, CE/PE LTP and OI, nearest futures OI.
+- Futures OI change is not implemented because a prior-session baseline is needed.
+- Quote refresh is manual; caching is used to avoid excessive API calls. Not WebSocket streaming.
+- Some requested equities may lack active NSE F&O contracts. No fabricated values.
+- Spot-based ATR stop/targets are not option-premium stop/targets.
+- This is not a trading recommendation and never places orders.
+- Protect the Render URL and password. The simple password gate is not production-grade authentication.
